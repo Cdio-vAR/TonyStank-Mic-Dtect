@@ -1,11 +1,11 @@
 # Clap Detector
 
-**Clap twice. Your music starts and your app opens.**
+**Clap twice. The whole point of this is that its like that one scene in Iron-Man**
 
 It runs quietly in the background for 30 minutes after you turn your PC on, then shuts
 itself off. Everything happens on your computer, nothing is recorded, nothing is uploaded.
 
-Out of the box it plays a song on Spotify and opens Claude, but both are just lines in a
+Out of the box it plays A song on Spotify and opens Claude Desktop, but both are just lines in a
 config file. Point them wherever you want.
 
 ---
@@ -31,16 +31,6 @@ come up. Whatever your claps reach, put about half of it as `threshold` in
 `config.json`. Every microphone is different, so this part is normal.
 
 ---
-
-## Make it yours
-
-Open `config.json`. The two things most people want to change:
-
-**The song.** In Spotify, right click any track → Share → Copy Song Link. The long code
-in that link is the track ID. Swap it into `uri` and `web_url`.
-
-**The app.** Put the path to any program in `path`. If you leave it empty, it opens the
-website in `web_url` instead.
 
 Don't want one of them? Set its `enabled` to `false`.
 
