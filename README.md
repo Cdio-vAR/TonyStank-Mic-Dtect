@@ -1,8 +1,8 @@
 # Clap Detector
 
-Clap twice and your computer opens an app and starts a song.
+Clap twice and your computer opens an claude desktop and starts A song, if neither is detected it defaults to opening the browser versions.
 
-It listens to the microphone, tells claps apart from speech and background noise using
+It listens to the microphone, tells claps apart from speech and background noise (usually) using
 both volume and frequency analysis, and runs actions when it detects a double clap. It
 shuts itself down after a configurable time so the microphone is not left listening all
 session long.
@@ -34,7 +34,7 @@ copy config.example.json config.json
 ## Calibration
 
 The right threshold depends on your microphone and how noisy your room is, so it has to
-be measured rather than guessed:
+be measured rather than guessed (its set at 0.18, so thats the minimum noice needed, so if its detecting everything just crank it up):
 
 ```bash
 python calibrate.py
