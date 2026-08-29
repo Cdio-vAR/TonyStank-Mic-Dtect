@@ -1,146 +1,162 @@
 # Clap Detector
 
-Clap twice and your computer opens an claude desktop and starts A song, if neither is detected it defaults to opening the browser versions.
+**Clap twice. Your music starts and your app opens.**
 
-It listens to the microphone, tells claps apart from speech and background noise (usually) using
-both volume and frequency analysis, and runs actions when it detects a double clap. It
-shuts itself down after a configurable time (default 30 min) so the microphone is not left listening all
-session long.
+It runs quietly in the background for 30 minutes after you turn your PC on, then shuts
+itself off. Everything happens on your computer, nothing is recorded, nothing is uploaded.
 
-All audio processing happens locally. Nothing is recorded and nothing leaves your machine.
+Out of the box it plays a song on Spotify and opens Claude, but both are just lines in a
+config file. Point them wherever you want.
 
-## Requirements
+---
 
-- Windows
-- Python 3.10 or newer
-- A microphone
+## Try it in 2 minutes
 
-## Installation
+You need Windows, Python, and a microphone.
 
 ```bash
-git clone https://github.com/Cdio-vAR/clap-detector.git
-cd clap-detector
+git clone https://github.com/Cdio-vAR/TonyStank-Mic-Dtect.git
+cd TonyStank-Mic-Dtect
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-Then create your own config from the template:
-
-```bash
 copy config.example.json config.json
-```
-
-## Calibration
-
-The right threshold depends on your microphone and how noisy your room is, so it has to
-be measured rather than guessed (its set at 0.18, so thats the minimum noice needed, so if its detecting everything just crank it up):
-
-```bash
-python calibrate.py
-```
-
-Stay quiet for a few seconds, then clap several times, and quit with `Ctrl + C`. Note
-your background noise level and the peak it reports. The `threshold` value in
-`config.json` goes between those two numbers, closer to the peak.
-
-If something keeps triggering it by mistake, `analyze.py` describes each sound by its
-duration, attack and frequency content, which usually makes the culprit obvious.
-
-## Configuration
-
-Everything is set in `config.json`. You should never need to edit the code.
-
-### Detection
-
-| Key | What it does |
-|---|---|
-| `microphone` | Text the device name must contain. Empty uses the Windows default. |
-| `threshold` | Minimum volume to count as a peak. Raise it if you get false positives. |
-| `min_ratio` | Minimum share of energy in high frequencies (0 to 1). Filters out speech and coughing, which are low-pitched. |
-| `cutoff_hz` | Where the line between low and high frequencies is drawn for that calculation. |
-| `max_gap` | Maximum seconds between the two claps. Raise it if the timing feels rushed. |
-| `cooldown` | Seconds to ignore audio after triggering, so the music does not retrigger it. |
-| `run_minutes` | How long the program listens before shutting itself down. |
-
-### Actions
-
-Each action falls back gracefully. If the first option is unavailable, it moves to the
-next one.
-
-**Music** opens the Spotify app through `uri`. If Spotify is not installed, it opens
-`web_url` in the browser instead. `fallback_url` covers people without a Spotify account.
-
-**App** opens whatever program is at `path`. If that is empty or missing, it opens
-`web_url` instead.
-
-Either one can be turned off by setting its `enabled` to `false`.
-
-### Windows paths
-
-Backslashes must be doubled inside JSON:
-
-```json
-"path": "C:\\Users\\your-user\\AppData\\Local\\Programs\\app\\app.exe"
-```
-
-Apps installed through the Microsoft Store cannot be launched by pointing at their
-`.exe`, since Windows protects that folder. Create a shortcut instead: `Win + R` →
-`shell:AppsFolder` → right click the app → Create shortcut, then use the path to the
-resulting `.lnk`.
-
-## Usage
-
-```bash
 python detector_shp.py
 ```
 
-Debug mode, which prints the numbers behind every loud sound without running actions:
+Now clap twice. That's it.
 
-```bash
-python detector_shp.py --debug
+If nothing happens, run `python calibrate.py`, clap a few times, and see what numbers
+come up. Whatever your claps reach, put about half of it as `threshold` in
+`config.json`. Every microphone is different, so this part is normal.
+
+---
+
+## Make it yours
+
+Open `config.json`. The two things most people want to change:
+
+**The song.** In Spotify, right click any track → Share → Copy Song Link. The long code
+in that link is the track ID. Swap it into `uri` and `web_url`.
+
+**The app.** Put the path to any program in `path`. If you leave it empty, it opens the
+website in `web_url` instead.
+
+Don't want one of them? Set its `enabled` to `false`.
+
+<details>
+<summary><b>All the other settings</b></summary>
+
+<br>
+
+| Setting | What it does |
+|---|---|
+| `microphone` | Part of your mic's name. Leave empty to use whatever Windows is already using. |
+| `threshold` | How loud a clap has to be. Higher = you have to clap harder. |
+| `min_ratio` | How "sharp" a sound has to be. Higher = better at ignoring your voice. |
+| `cutoff_hz` | Where the line between low and high sounds is drawn. Rarely needs changing. |
+| `max_gap` | How much time you get between the two claps. Raise it if you feel rushed. |
+| `cooldown` | Seconds it ignores everything after triggering, so the music doesn't set it off. |
+| `run_minutes` | How long it listens before shutting down. |
+| `action_delay` | Seconds between opening the music and opening the app. |
+
+A note on Windows paths: backslashes have to be doubled inside a config file.
+
+```json
+"path": "C:\\Users\\you\\AppData\\Local\\Programs\\app\\app.exe"
 ```
 
-Startups and detections are recorded in `logs.txt`.
+If the app came from the Microsoft Store, pointing at the `.exe` won't work, since
+Windows locks that folder. Make a shortcut instead: press `Win + R`, type
+`shell:AppsFolder`, right click the app, Create shortcut. Then use the path to that
+shortcut file.
 
-## Running at startup
+</details>
 
-Create an `start.bat` file pointing at your virtual environment:
+---
+
+## Start it with your PC
+
+Make a file called `start.bat` with these two lines, using your own paths:
 
 ```bat
 @echo off
 "C:\path\to\project\.venv\Scripts\pythonw.exe" "C:\path\to\project\detector_shp.py"
 ```
 
-`pythonw.exe` runs without a console window. To launch it with Windows, create a shortcut
-to that `.bat` and drop it in the folder that opens with `Win + R` → `shell:startup`.
+Double click it to test. You won't see a window, which is the point, so check `logs.txt`
+to confirm it ran.
 
-## Troubleshooting
+To launch it automatically, make a shortcut to that `.bat`, then press `Win + R`, type
+`shell:startup`, and drop the shortcut in the folder that opens. Anything in there starts
+with Windows.
 
-**Claps are not detected, or register far too weakly.** Windows applies noise suppression
-and voice enhancement to microphones, and those filters cut exactly the high frequencies
-a clap lives in. Go to Settings → System → Sound → your microphone → Audio enhancements,
-and turn them off. This is by far the most common cause.
+---
 
-**Speech triggers it.** Raise `min_ratio`. Run `analyze.py` first to see where each kind
-of sound actually falls, so you pick the value from data instead of guessing.
+## If something's off
 
-**It uses the wrong microphone.** Put part of the correct device name in `microphone`.
-`calibrate.py` prints the full list of available input devices when it starts.
+<details>
+<summary><b>It barely notices my claps</b></summary>
 
-## How it works
+<br>
 
-Audio arrives in blocks of roughly 23 milliseconds. Each block's volume (RMS) is measured
-and, if it clears the threshold, an FFT breaks it down to see how much of its energy sits
-in high frequencies.
+This is almost always Windows, not you. It runs noise cancelling and voice enhancement on
+your microphone by default, and those filters flatten exactly the kind of sound a clap is.
 
-A clap is two surfaces colliding: a sharp burst with plenty of treble. Speech and coughing
-come from the chest and throat, with their energy concentrated in low frequencies. That
-difference is what separates them even when both are equally loud.
+Go to Settings → System → Sound → your microphone → Audio enhancements, and turn them off.
 
-Two claps are required, spaced between 0.15 and 1.2 seconds apart, because a single loud
-peak happens by accident far too easily.
+</details>
 
-## License
+<details>
+<summary><b>My voice sets it off</b></summary>
 
-MIT
+<br>
+
+Raise `min_ratio` a little at a time.
+
+To pick a good value instead of guessing, run `python analyze.py`. Make one sound, wait
+for its line, make the next one. Clap a few times, then talk, then cough. You'll see
+claps land in one range and everything else in another. Put `min_ratio` between them.
+
+</details>
+
+<details>
+<summary><b>It's using the wrong microphone</b></summary>
+
+<br>
+
+Run `python calibrate.py`. It lists every microphone it can find. Take part of the name
+you want and put it in `microphone`.
+
+</details>
+
+<details>
+<summary><b>It says config.json is missing</b></summary>
+
+<br>
+
+You skipped the `copy config.example.json config.json` step. That file is where your
+settings live, and it isn't included on purpose, so your paths don't end up in the repo.
+
+</details>
+
+---
+
+## How it tells a clap from anything else
+
+Two checks, and a sound has to pass both.
+
+**Is it loud enough?** Straightforward, but not enough on its own, since a cough or a
+door slam is loud too.
+
+**Is it sharp?** This is the interesting part. A clap is two hands smacking together: a
+short burst with lots of high frequencies. Your voice comes from your chest and throat,
+so its energy sits down low. Both can be equally loud and still look completely different
+once you split the sound up by frequency, which is what the code does.
+
+On top of that, it wants two claps within about a second of each other. One loud noise
+happens by accident all the time. Two, spaced like that, basically doesn't.
+
+---
+
+MIT licensed. Do whatever you want with it.
