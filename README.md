@@ -4,7 +4,7 @@ Clap twice and your computer opens an claude desktop and starts A song, if neith
 
 It listens to the microphone, tells claps apart from speech and background noise (usually) using
 both volume and frequency analysis, and runs actions when it detects a double clap. It
-shuts itself down after a configurable time so the microphone is not left listening all
+shuts itself down after a configurable time (default 30 min) so the microphone is not left listening all
 session long.
 
 All audio processing happens locally. Nothing is recorded and nothing leaves your machine.
