@@ -1,0 +1,19 @@
+# Virtual environment
+.venv/
+venv/
+
+# Local config (each user has their own)
+config.json
+
+# Runtime log
+logs.txt
+
+# Windows shortcuts
+*.lnk
+
+# Python
+__pycache__/
+*.pyc
+
+# Windows batch launchers (contain local paths)
+*.bat

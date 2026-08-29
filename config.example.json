@@ -1,0 +1,28 @@
+{
+  "_comment": "Copy this file to config.json and adjust the values. See README.",
+
+  "microphone": "",
+  "threshold": 0.10,
+  "min_ratio": 0.38,
+  "cutoff_hz": 1200,
+
+  "debounce": 0.15,
+  "min_gap": 0.15,
+  "max_gap": 1.20,
+  "cooldown": 10,
+  "run_minutes": 30,
+  "action_delay": 3,
+
+  "music": {
+    "enabled": true,
+    "uri": "spotify:track:39shmbIHICJ2Wxnk1fPSdz",
+    "web_url": "https://open.spotify.com/track/39shmbIHICJ2Wxnk1fPSdz",
+    "fallback_url": "https://www.youtube.com/results?search_query=should+i+stay+or+should+i+go"
+  },
+
+  "app": {
+    "enabled": true,
+    "path": "",
+    "web_url": "https://claude.ai"
+  }
+}
